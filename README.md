@@ -4,7 +4,9 @@
 
 ## 線上遊玩
 
-GitHub Pages 啟用後網址為：`https://<你的帳號>.github.io/<倉庫名稱>/`
+**https://cathychiocc.github.io/zhuozhen-storybook/**
+
+由 GitHub Pages 託管，推送 `main` 分支後約 1 分鐘自動更新。
 
 ## 專案結構
 
