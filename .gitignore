@@ -1,0 +1,19 @@
+node_modules/
+.workbuddy-ai/
+.workbuddy/
+*.genie
+.DS_Store
+Thumbs.db
+_gh_*.json
+_gh_hdr.txt
+
+# 原始高解析素材（頁面已內嵌壓縮版，不需要進倉庫）
+assets/*.png
+assets/hero-village.jpg
+assets/mochi-character.jpg
+
+# 使用者提供的參考圖，不公開
+assets/_ref*.jpg
+assets/_zhuozhen.jpg
+assets/1 (1).jpeg
+assets/1 (3).jpeg
