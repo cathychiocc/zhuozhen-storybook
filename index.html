@@ -428,6 +428,48 @@
          頁面 A2：🐾 找卓枕玩（小貓之家子界面）
          ========================================================= -->
     <section data-page-node-id="5Bd2yje8TsIZ9C0zPq9l0l" id="view-catroom" class="hidden space-y-5">
+
+      <!-- 陪伴時間：密碼輸入／鎖定畫面 -->
+      <div id="catroom-lock-overlay" class="hidden fixed inset-0 z-[80] bg-[#3B322C]/45 backdrop-blur-sm items-center justify-center p-4">
+        <div class="paper-card rounded-3xl bg-cream-50 border-2 border-mochi-honey shadow-card max-w-sm w-full p-6 space-y-3.5 text-center">
+          <div class="text-4xl leading-none">⏳</div>
+          <h3 id="catroom-lock-title" class="font-display font-bold text-lg text-mochi-ink">今天的陪伴時間用完囉</h3>
+          <p id="catroom-lock-msg" class="text-xs text-mochi-muted leading-relaxed">輸入密碼可以再加 5 分鐘，繼續和卓枕玩。</p>
+          <input id="catroom-lock-password" type="password" autocomplete="off" placeholder="請輸入密碼"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();submitCatroomPassword();}"
+            class="w-full px-4 py-2.5 rounded-xl border-2 border-cream-300 bg-white text-sm text-center font-bold text-mochi-ink focus:outline-none focus:border-mochi-honey">
+          <div class="flex gap-2 pt-0.5">
+            <button onclick="submitCatroomPassword()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-mochi-apricot to-mochi-honey text-white font-extrabold text-sm shadow-btn-apricot">確認</button>
+            <button onclick="leaveCatroomLocked()" class="flex-1 py-2.5 rounded-xl bg-white border border-cream-300 text-mochi-muted font-extrabold text-sm">先回大地圖</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 管理員：調整每日陪伴時間 -->
+      <div id="catroom-admin-modal" class="hidden fixed inset-0 z-[90] bg-[#3B322C]/45 backdrop-blur-sm items-center justify-center p-4">
+        <div class="paper-card rounded-3xl bg-cream-50 border-2 border-purple-300 shadow-card max-w-sm w-full p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-bold text-lg text-mochi-ink">👑 管理員設定</h3>
+            <button onclick="closeCatroomAdmin()" class="w-8 h-8 rounded-full bg-white border border-cream-300 text-mochi-muted hover:text-mochi-ink"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <p id="catroom-admin-hint" class="text-xs text-mochi-muted leading-relaxed">目前設定：5 分鐘</p>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs font-extrabold text-mochi-ink">
+              <span>每日陪伴時間</span>
+              <span id="catroom-admin-minutes-label" class="text-purple-700">15 分鐘</span>
+            </div>
+            <input id="catroom-admin-minutes" type="range" min="10" max="30" step="1" value="15"
+              oninput="document.getElementById('catroom-admin-minutes-label').textContent=this.value+' 分鐘'"
+              class="w-full accent-purple-500">
+            <div class="flex justify-between text-[10px] font-bold text-mochi-muted"><span>最少 10 分鐘</span><span>最多 30 分鐘</span></div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="saveCatroomAdminMinutes()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-purple-700 text-white font-extrabold text-sm shadow">儲存設定</button>
+            <button onclick="resetCatroomTodayUsage()" class="px-3 py-2.5 rounded-xl bg-white border border-cream-300 text-mochi-ink font-extrabold text-xs">重設今日計時</button>
+          </div>
+          <button onclick="catroomAdminLogout()" class="w-full text-[11px] font-bold text-mochi-muted hover:text-mochi-ink">登出管理員</button>
+        </div>
+      </div>
       <div data-page-node-id="4VJxuxPuVMcG8tlXB1YqVl" class="subscene-banner">
         <div data-page-node-id="8J0gGNlVs3uEXoIkdbaPyB" class="flex items-center gap-3">
           <div data-page-node-id="RNAMvzbB8QP92nwphWGOzb" class="subscene-banner__icon">🐾</div>
@@ -437,7 +479,16 @@
             <p data-page-node-id="DgSVH9Ofv83AxAxRwrR56H">摸摸、餵食、玩逗貓棒，慢慢累積你們的親密羈絆。</p>
           </div>
         </div>
-        <button data-page-node-id="LmqtRp3FA779ghuSSR4Qje" onclick="switchTab('home')" class="px-3 py-1.5 rounded-xl bg-white border border-mochi-honey text-xs font-extrabold text-amber-900">🗺️ 返回大地圖</button>
+        <div class="flex items-center gap-2 flex-wrap justify-end">
+          <button id="catroom-timer-pill" onclick="openCatroomPassModal('manual')" title="今天還能陪伴卓枕的時間（點一下可以加時或管理員登入）"
+            class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs font-extrabold text-emerald-900 transition-colors">
+            <i class="fa-solid fa-hourglass-half"></i>
+            <span id="catroom-timer-text" class="tabular-nums tracking-wide">05:00</span>
+          </button>
+          <button id="catroom-admin-chip" onclick="openCatroomAdmin()" title="管理員設定"
+            class="hidden px-2.5 py-1.5 rounded-xl bg-purple-100 border border-purple-300 text-[11px] font-extrabold text-purple-900">👑 管理員</button>
+          <button data-page-node-id="LmqtRp3FA779ghuSSR4Qje" onclick="switchTab('home')" class="px-3 py-1.5 rounded-xl bg-white border border-mochi-honey text-xs font-extrabold text-amber-900">🗺️ 返回大地圖</button>
+        </div>
       </div>
       <!-- 新手引導溫馨提示條（可逐步完成領第一張獎券） -->
       <div data-page-node-id="e66nRVbq56JGnwg0S67aQU" id="onboarding-banner" class="paper-card rounded-3xl p-4 sm:p-5 shadow-soft border-2 border-mochi-honey bg-gradient-to-r from-amber-50/90 via-cream-50 to-rose-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -3049,9 +3100,277 @@ The celebration ended with the cake. Surrounded by cheerful voices, I made a sil
       window.speechSynthesis.speak(u);
     }
 
+    // ===== 找卓枕玩：每日陪伴計時器 =====
+    // 規則：每天預設 5 分鐘。進入房間開始計時，離開暫停、再進入接續（不重新計時）。
+    // 用完後輸入 ccw 可加時 5 分鐘；輸入 cit 為管理員登入，可把每日時間設為 10–30 分鐘。
+    const CATROOM_TIMER_KEY = 'zhuozhen_catroom_timer_v1';
+    const CATROOM_DEFAULT_MINUTES = 5;
+    const CATROOM_BONUS_MINUTES = 5;
+    const CATROOM_ADMIN_MIN = 10;
+    const CATROOM_ADMIN_MAX = 30;
+    const CATROOM_PASS_BONUS = 'ccw';
+    const CATROOM_PASS_ADMIN = 'cit';
+
+    let catroomTimer = { date: '', usedMs: 0, bonusMs: 0, limitMin: CATROOM_DEFAULT_MINUTES };
+    let catroomTimerHandle = null;
+    let catroomLastTick = 0;
+    let catroomAdminMode = false;
+    let catroomWarned = false;
+    let catroomSaveCounter = 0;
+
+    function catroomTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function catroomNormalizeLimit(v) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return CATROOM_DEFAULT_MINUTES;
+      if (n === CATROOM_DEFAULT_MINUTES) return n;
+      return Math.min(CATROOM_ADMIN_MAX, Math.max(CATROOM_ADMIN_MIN, Math.round(n)));
+    }
+
+    function loadCatroomTimer() {
+      let data = null;
+      try { data = JSON.parse(localStorage.getItem(CATROOM_TIMER_KEY) || 'null'); } catch (e) { data = null; }
+      const today = catroomTodayKey();
+      const savedLimit = data ? catroomNormalizeLimit(data.limitMin) : CATROOM_DEFAULT_MINUTES;
+      if (!data || data.date !== today) {
+        // 跨日重置：保留管理員設定的時間長度，重設已用時間
+        catroomTimer = { date: today, usedMs: 0, bonusMs: 0, limitMin: savedLimit };
+      } else {
+        catroomTimer = {
+          date: today,
+          usedMs: Math.max(0, Number(data.usedMs) || 0),
+          bonusMs: Math.max(0, Number(data.bonusMs) || 0),
+          limitMin: savedLimit
+        };
+      }
+      if (catroomTimer.usedMs > catroomAllowanceMs()) catroomTimer.usedMs = catroomAllowanceMs();
+    }
+
+    function saveCatroomTimer() {
+      try { localStorage.setItem(CATROOM_TIMER_KEY, JSON.stringify(catroomTimer)); } catch (e) { }
+    }
+
+    function catroomAllowanceMs() {
+      return catroomTimer.limitMin * 60000 + catroomTimer.bonusMs;
+    }
+
+    function catroomRemainingMs() {
+      return Math.max(0, catroomAllowanceMs() - catroomTimer.usedMs);
+    }
+
+    function catroomFmt(ms) {
+      const total = Math.ceil(Math.max(0, ms) / 1000);
+      const m = Math.floor(total / 60), s = total % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderCatroomTimerUI() {
+      const remain = catroomRemainingMs();
+      const text = document.getElementById('catroom-timer-text');
+      if (text) text.textContent = catroomFmt(remain);
+
+      const pill = document.getElementById('catroom-timer-pill');
+      if (pill) {
+        pill.classList.remove('bg-emerald-50', 'border-emerald-300', 'text-emerald-900',
+          'bg-amber-50', 'border-amber-300', 'text-amber-900',
+          'bg-rose-50', 'border-rose-300', 'text-rose-900');
+        if (remain > 60000) pill.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+        else if (remain > 0) pill.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-900');
+        else pill.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+        pill.title = `今天可陪伴 ${catroomTimer.limitMin} 分鐘${catroomTimer.bonusMs > 0 ? `（含加時 ${Math.round(catroomTimer.bonusMs / 60000)} 分鐘）` : ''}，剩餘 ${catroomFmt(remain)}`;
+      }
+
+      const chip = document.getElementById('catroom-admin-chip');
+      if (chip) chip.classList.toggle('hidden', !catroomAdminMode);
+    }
+
+    function catroomTick() {
+      const now = Date.now();
+      let delta = now - catroomLastTick;
+      catroomLastTick = now;
+      if (!(delta > 0)) delta = 0;
+      if (delta > 60000) delta = 60000; // 避免休眠或長時間切換分頁造成暴衝
+
+      catroomTimer.usedMs = Math.min(catroomAllowanceMs(), catroomTimer.usedMs + delta);
+      const remain = catroomRemainingMs();
+
+      if (remain <= 0) {
+        catroomTimer.usedMs = catroomAllowanceMs();
+        stopCatroomTimer();
+        renderCatroomTimerUI();
+        showCatroomLock();
+        return;
+      }
+
+      if (remain <= 60000 && !catroomWarned) {
+        catroomWarned = true;
+        showToast('今天的陪伴時間只剩 1 分鐘囉 ⏳', 'warning');
+      }
+      if (remain > 65000) catroomWarned = false;
+
+      renderCatroomTimerUI();
+      catroomSaveCounter++;
+      if (catroomSaveCounter % 5 === 0) saveCatroomTimer();
+    }
+
+    function startCatroomTimer() {
+      loadCatroomTimer();
+      renderCatroomTimerUI();
+      if (catroomRemainingMs() <= 0) { showCatroomLock(); return; }
+      hideCatroomLock();
+      if (catroomTimerHandle) return;
+      catroomLastTick = Date.now();
+      catroomTimerHandle = setInterval(catroomTick, 1000);
+    }
+
+    function stopCatroomTimer() {
+      if (catroomTimerHandle) { clearInterval(catroomTimerHandle); catroomTimerHandle = null; }
+      saveCatroomTimer();
+    }
+
+    function showCatroomLock() {
+      const el = document.getElementById('catroom-lock-overlay');
+      if (!el) return;
+      document.getElementById('catroom-lock-title').textContent = '今天的陪伴時間用完囉';
+      document.getElementById('catroom-lock-msg').textContent = '輸入密碼可以再加 5 分鐘，繼續和卓枕玩。';
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      const input = document.getElementById('catroom-lock-password');
+      if (input) { input.value = ''; setTimeout(() => input.focus(), 120); }
+    }
+
+    function hideCatroomLock() {
+      const el = document.getElementById('catroom-lock-overlay');
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function openCatroomPassModal(reason) {
+      const el = document.getElementById('catroom-lock-overlay');
+      if (!el) return;
+      if (reason === 'manual') {
+        document.getElementById('catroom-lock-title').textContent = '陪伴時間設定';
+        document.getElementById('catroom-lock-msg').textContent = '輸入密碼可加時 5 分鐘，或登入管理員調整今日時間。';
+      } else {
+        document.getElementById('catroom-lock-title').textContent = '今天的陪伴時間用完囉';
+        document.getElementById('catroom-lock-msg').textContent = '輸入密碼可以再加 5 分鐘，繼續和卓枕玩。';
+      }
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      const input = document.getElementById('catroom-lock-password');
+      if (input) { input.value = ''; setTimeout(() => input.focus(), 120); }
+    }
+
+    function submitCatroomPassword() {
+      const input = document.getElementById('catroom-lock-password');
+      const msg = document.getElementById('catroom-lock-msg');
+      const val = (input ? input.value : '').trim().toLowerCase();
+
+      if (!val) {
+        if (msg) msg.textContent = '請先輸入密碼喔。';
+        return;
+      }
+
+      if (val === CATROOM_PASS_ADMIN) {
+        catroomAdminMode = true;
+        if (input) input.value = '';
+        hideCatroomLock();
+        renderCatroomTimerUI();
+        openCatroomAdmin();
+        showToast('管理員登入成功，可以調整陪伴時間了 👑', 'success');
+        return;
+      }
+
+      if (val === CATROOM_PASS_BONUS) {
+        catroomTimer.bonusMs += CATROOM_BONUS_MINUTES * 60000;
+        catroomWarned = false;
+        saveCatroomTimer();
+        hideCatroomLock();
+        renderCatroomTimerUI();
+        startCatroomTimer();
+        showToast(`已加時 ${CATROOM_BONUS_MINUTES} 分鐘，繼續陪卓枕玩吧！`, 'success');
+        return;
+      }
+
+      if (msg) msg.textContent = '密碼不對喔，再試一次～';
+      if (input) { input.value = ''; input.focus(); }
+    }
+
+    function leaveCatroomLocked() {
+      hideCatroomLock();
+      switchTab('home');
+    }
+
+    function openCatroomAdmin() {
+      if (!catroomAdminMode) { openCatroomPassModal('manual'); return; }
+      const modal = document.getElementById('catroom-admin-modal');
+      if (!modal) return;
+      const slider = document.getElementById('catroom-admin-minutes');
+      const label = document.getElementById('catroom-admin-minutes-label');
+      const base = Math.min(CATROOM_ADMIN_MAX, Math.max(CATROOM_ADMIN_MIN, catroomTimer.limitMin));
+      if (slider) slider.value = base;
+      if (label) label.textContent = `${base} 分鐘`;
+      const hint = document.getElementById('catroom-admin-hint');
+      if (hint) {
+        hint.textContent = `目前設定：${catroomTimer.limitMin} 分鐘 · 今天已用 ${catroomFmt(catroomTimer.usedMs)}${catroomTimer.bonusMs > 0 ? ` · 已加時 ${Math.round(catroomTimer.bonusMs / 60000)} 分鐘` : ''}`;
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCatroomAdmin() {
+      const modal = document.getElementById('catroom-admin-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveCatroomAdminMinutes() {
+      const slider = document.getElementById('catroom-admin-minutes');
+      const v = Math.min(CATROOM_ADMIN_MAX, Math.max(CATROOM_ADMIN_MIN, parseInt(slider ? slider.value : '', 10) || CATROOM_ADMIN_MIN));
+      catroomTimer.limitMin = v;
+      saveCatroomTimer();
+      closeCatroomAdmin();
+      renderCatroomTimerUI();
+      if (catroomRemainingMs() > 0) hideCatroomLock();
+      showToast(`已把每日陪伴時間設為 ${v} 分鐘。`, 'success');
+      const room = document.getElementById('view-catroom');
+      if (room && !room.classList.contains('hidden')) startCatroomTimer();
+    }
+
+    function resetCatroomTodayUsage() {
+      catroomTimer.usedMs = 0;
+      catroomTimer.bonusMs = 0;
+      catroomTimer.date = catroomTodayKey();
+      catroomWarned = false;
+      saveCatroomTimer();
+      closeCatroomAdmin();
+      hideCatroomLock();
+      renderCatroomTimerUI();
+      showToast('今日計時已重設，可以重新開始陪伴囉。', 'success');
+      const room = document.getElementById('view-catroom');
+      if (room && !room.classList.contains('hidden')) startCatroomTimer();
+    }
+
+    function catroomAdminLogout() {
+      catroomAdminMode = false;
+      closeCatroomAdmin();
+      renderCatroomTimerUI();
+      showToast('已登出管理員模式。', 'info');
+    }
+
+    window.addEventListener('beforeunload', () => { stopCatroomTimer(); });
+
     function switchTab(tabName) {
       stopSpeech();
       closeWordPopup();
+
+      // 陪伴計時：離開房間暫停（保留已用時間），回到房間接續計時
+      if (tabName !== 'catroom' && catroomTimerHandle) stopCatroomTimer();
 
       const allViews = ['home', 'catroom', 'explore', 'wardrobe', 'vocab', 'album', 'game', 'report'];
       allViews.forEach(t => {
@@ -3079,7 +3398,7 @@ The celebration ended with the cake. Surrounded by cheerful voices, I made a sil
       });
 
       if (tabName === 'home') { /* 大地圖不需更新 */ }
-      if (tabName === 'catroom') updateCompanionUI();
+      if (tabName === 'catroom') { updateCompanionUI(); startCatroomTimer(); }
       if (tabName === 'explore') { renderStorybookLocations(); renderLibraryView(); }
       if (tabName === 'wardrobe') renderWardrobeView();
       if (tabName === 'vocab') renderVocabView();
@@ -3850,6 +4169,8 @@ The celebration ended with the cake. Surrounded by cheerful voices, I made a sil
       loadCombinedLibrary();
       loadVocabBank();
       loadCompanionSave();
+      loadCatroomTimer();
+      renderCatroomTimerUI();
       setGlobalDifficulty('intermediate');
       updateCompanionUI();
     });
